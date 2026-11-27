@@ -30,7 +30,7 @@ if [ -n "$PLATFORM" ]; then
 fi
 
 # 镜像版本
-VERSION="1.0.1"
+VERSION="1.1.0"
 IMAGE_NAME="zbjumper/builder-node"
 
 # Dockerfile 目录列表
@@ -43,6 +43,10 @@ DIRS=(
   "node24/pnpm10"
   "node24/pnpm9"
   "node24/pnpm12"
+  "node26/pnpm11"
+  "node26/pnpm10"
+  "node26/pnpm9"
+  "node26/pnpm12"
 )
 
 TAGS=()

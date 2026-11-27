@@ -24,23 +24,27 @@ Docker image builder for Node.js applications with multiple Node.js and pnpm ver
 ```bash
 ./build.sh
 ```
-Builds all Docker image variants defined in the `DIRS` array. Current version: `0.3.3`
+Builds all Docker image variants defined in the `DIRS` array. Current version: `1.1.0`
 
 ### Build Single Image
 ```bash
 # Build one variant using its Dockerfile path (tag format: see "Version Tagging")
-sudo docker build -t builder-node:0.3.3-node24-pnpm9 -f node24/pnpm9/Dockerfile .
+sudo docker build -t zbjumper/builder-node:1.1.0-node24-pnpm9 -f node24/pnpm9/Dockerfile .
 ```
 
 ### Available Variants
-- `node22/pnpm9` - Node 22.23.2 + pnpm 9
-- `node22/pnpm10` - Node 22.23.2 + pnpm 10
-- `node22/pnpm11` - Node 22.23.2 + pnpm 11
-- `node22/pnpm12` - Node 22.23.2 + pnpm 12
-- `node24/pnpm9` - Node 24.21.0 + pnpm 9
-- `node24/pnpm10` - Node 24.21.0 + pnpm 10
-- `node24/pnpm11` - Node 24.21.0 + pnpm 11
-- `node24/pnpm12` - Node 24.21.0 + pnpm 12
+- `node22/pnpm9` - Node 22.23.5 + pnpm 9
+- `node22/pnpm10` - Node 22.23.5 + pnpm 10
+- `node22/pnpm11` - Node 22.23.5 + pnpm 11
+- `node22/pnpm12` - Node 22.23.5 + pnpm 12
+- `node24/pnpm9` - Node 24.22.3 + pnpm 9
+- `node24/pnpm10` - Node 24.22.3 + pnpm 10
+- `node24/pnpm11` - Node 24.22.3 + pnpm 11
+- `node24/pnpm12` - Node 24.22.3 + pnpm 12
+- `node26/pnpm9` - Node 26.13.1 + pnpm 9
+- `node26/pnpm10` - Node 26.13.1 + pnpm 10
+- `node26/pnpm11` - Node 26.13.1 + pnpm 11
+- `node26/pnpm12` - Node 26.13.1 + pnpm 12
 
 ## Architecture
 
@@ -51,7 +55,12 @@ sudo docker build -t builder-node:0.3.3-node24-pnpm9 -f node24/pnpm9/Dockerfile 
 │   ├── pnpm10/Dockerfile
 │   ├── pnpm11/Dockerfile
 │   └── pnpm12/Dockerfile
-└── node24/
+├── node24/
+│   ├── pnpm9/Dockerfile
+│   ├── pnpm10/Dockerfile
+│   ├── pnpm11/Dockerfile
+│   └── pnpm12/Dockerfile
+└── node26/
     ├── pnpm9/Dockerfile
     ├── pnpm10/Dockerfile
     ├── pnpm11/Dockerfile
@@ -65,22 +74,19 @@ All Dockerfiles follow the same structure:
 3. Mirror: USTC Alpine mirrors for faster builds in China
 4. Build deps: python3, make, g++ (for native modules)
 5. pnpm: Installed globally via npm, then build deps removed
-6. glab + git: glab 1.124.0 is downloaded from the official GitLab release for the
+6. glab + git: glab 1.133.0 is downloaded from the official GitLab release for the
    image architecture (amd64 or arm64). git is installed explicitly via apk.
    The temporary curl dependency and archive are removed after installation.
 
 **Version Tagging:**
-Format: `builder-node:{VERSION}-node{NODE_VER}-pnpm{PNPM_VER}`
-Example: `builder-node:0.3.3-node24-pnpm9`
+Format: `zbjumper/builder-node:{VERSION}-node{NODE_VER}-pnpm{PNPM_VER}`
+Example: `zbjumper/builder-node:1.1.0-node24-pnpm9`
 
 `VERSION` comes from `build.sh`; `NODE_VER` / `PNPM_VER` are taken from the directory name.
 
 **Image Distribution:**
-Images are **not** pushed to any registry — `build.sh` only runs `docker build` locally.
-Consumers (e.g. GitLab CI) reference the bare tag, and the GitLab Runner resolves it from
-its own Docker daemon (`pull_policy: if-not-present`). So after changing a Dockerfile:
-bump `VERSION`, rebuild on the Runner host, and only then point the consumer at the new tag —
-otherwise the runner won't find it locally and will try to pull it from Docker Hub.
+By default, `build.sh` builds images locally. Pass `--push` to publish all tags after every build succeeds.
+GitLab CI can use a published tag or an image built on the Runner host with `pull_policy: if-not-present`.
 
 ## Adding New Variants
 
