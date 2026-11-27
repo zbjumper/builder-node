@@ -1,4 +1,4 @@
-FROM node:22.23.5-alpine3.24
+FROM node:26.13.1-alpine3.24
 
 LABEL maintainer="Bill Zhang <zbjumper@gmail.com>"
 
@@ -13,12 +13,8 @@ RUN echo 'http://mirrors.ustc.edu.cn/alpine/v3.24/main' > /etc/apk/repositories 
     && ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
     && echo "Asia/Shanghai" > /etc/timezone
 
-RUN apk add --no-cache --virtual .build-deps \
-    python3 \
-    make \
-    g++ \
-    && npm install -g pnpm@12 \
-    && apk del .build-deps
+RUN npm install -g corepack \
+    && corepack enable pnpm
 
 # 按镜像架构下载固定版本的 glab，git 显式安装供 CI 使用
 ARG GLAB_VERSION=1.133.0
